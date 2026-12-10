@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/docs/faq/custom_repositories/) [![Validate](https://github.com/spikey1965/ha-hon-appliance-card/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/spikey1965/ha-hon-appliance-card/actions/workflows/validate.yml) [![Release](https://img.shields.io/github/v/release/spikey1965/ha-hon-appliance-card)](https://github.com/spikey1965/ha-hon-appliance-card/releases/latest) [![Downloads](https://img.shields.io/github/downloads/spikey1965/ha-hon-appliance-card/total)](https://github.com/spikey1965/ha-hon-appliance-card/releases) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bobgreggr)
 
-Dashboard cards for washing machines and tumble dryers in the hOn app (Haier, Candy, Hoover), for Samsung machines through SmartThings or LocalThings ([see below](#samsung-smartthings)), and with the hon-revived integration ([see below](#hon-revived)). The machine looks like the real thing: the time left on its own display, a progress ring round the door, laundry spinning in the drum, and buttons to pause it or start a programme without walking to the utility room.
+Dashboard cards for washing machines and tumble dryers in the hOn app (Haier, Candy, Hoover), for Samsung machines through SmartThings or LocalThings ([see below](#samsung-smartthings)), for LG machines through LG ThinQ ([see below](#lg-lg-thinq)), and with the hon-revived integration ([see below](#hon-revived)). The machine looks like the real thing: the time left on its own display, a progress ring round the door, laundry spinning in the drum, and buttons to pause it or start a programme without walking to the utility room.
 
 **📖 [Step-by-step guide and live demo](https://mymediabuild.uk/home-assistant-washer-dryer-card/)** · **☕ [Buy me a coffee](https://buymeacoffee.com/bobgreggr)**
 
@@ -92,9 +92,9 @@ entity: hoover_washer
 | Option | Card | What it does |
 |---|---|---|
 | `appliance` | both | `washer` or `dryer` (required) |
-| `integration` | both | `hon` (default), `smartthings` or `localthings` for Samsung machines, or `hon-revived` |
-| `entity` | both | Start of your entity IDs. Default `washing_machine` / `tumble_dryer` (SmartThings: `washer` / `dryer`; LocalThings: found automatically) |
-| `device` | both | LocalThings only: the machine's device name or id, if you have more than one washer or dryer |
+| `integration` | both | `hon` (default), `smartthings` or `localthings` for Samsung machines, `lg_thinq` for LG machines, or `hon-revived` |
+| `entity` | both | Start of your entity IDs. Default `washing_machine` / `tumble_dryer` (SmartThings: `washer` / `dryer`; LocalThings and LG ThinQ: found automatically) |
+| `device` | both | LocalThings and LG ThinQ only: the machine's device name or id, if you have more than one washer or dryer |
 | `name` | both | Card title. Default Washer / Dryer |
 | `colour` | both | Accent colour, e.g. `"#4fb3ff"` |
 | `max_width` | appliance | How wide the machine can get, e.g. `380px` |
@@ -266,6 +266,36 @@ It uses these LocalThings entities: Machine state, Progress (the phase), Progres
 - **Off** shows only when LocalThings gives the machine a power switch. Some only report power, read-only.
 - No door sensor or cycle count. The door icon shows locked while a cycle runs, and unlocked when it's paused or finished.
 
+### LG (LG ThinQ)
+
+LG washers and dryers, including WashTower and WashCombo, work with Home Assistant's built-in **[LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq)** integration. Add `integration: lg_thinq` to the appliance card:
+
+```yaml
+type: custom:hon-appliance-card
+appliance: washer
+integration: lg_thinq
+```
+
+The card finds the machine on its own: the first LG ThinQ washer for `appliance: washer`, and the first dryer for `appliance: dryer` (a WashTower's two halves are separate devices, "… washer" and "… dryer"). It looks entities up by what they are, not by name, so it works whatever language Home Assistant named them in. With more than one, pick one with `device: <its name in Home Assistant>`, or `entity:` with one of its entity IDs or the start of one.
+
+It uses these LG ThinQ entities: Current status (the status and phase), Remaining time, Total time (the progress ring), Delayed start, Cycles, Remote start, Operation (Start, Pause and Resume) and Power (Off).
+
+- **Start** replaces the programmes card. LG ThinQ doesn't tell Home Assistant which programmes the machine has, so choose one on the machine, switch on **Remote Start**, and press **Start** on the card. The programmes card shows a short note instead of buttons.
+- **Remote Start** must be on for the buttons to show; LG refuses commands without it.
+- No Stop button: LG ThinQ can't cancel a cycle without switching the machine off, so use **Off**.
+- No programme name, temperature, spin, dry level or door sensor, because the integration doesn't expose them. The door icon shows locked while a cycle runs.
+
+## Development
+
+The source is in `src/`. To rebuild the single-file distribution after changes, use Node.js 18 or newer:
+
+```sh
+npm ci
+npm run build
+```
+
+Commit the regenerated `hon-appliance-card.js` with the source changes. The build check verifies that it matches the source; card users do not need Node.js.
+
 ## Support and requests
 
 I build and look after this card in my spare time.
@@ -277,10 +307,10 @@ I build and look after this card in my spare time.
 
 ## Thanks
 
-Thanks to gvigroux for keeping the hOn integration working, to Andre0512 for the original, to [@nielsnl-nielsnl-nl](https://github.com/nielsnl-nielsnl-nl) for the Samsung SmartThings support, to mmalolepszy for hon-revived, to [@sjonez](https://github.com/sjonez) for testing the hon-revived support, to [@diogocaseca](https://github.com/diogocaseca) for the Samsung LocalThings support (ported from their fork), and to mbillow for LocalThings.
+Thanks to gvigroux for keeping the hOn integration working, to Andre0512 for the original, to [@nielsnl-nielsnl-nl](https://github.com/nielsnl-nielsnl-nl) for the Samsung SmartThings support, to mmalolepszy for hon-revived, to [@sjonez](https://github.com/sjonez) for testing the hon-revived support, to [@diogocaseca](https://github.com/diogocaseca) for the Samsung LocalThings support (ported from their fork), to mbillow for LocalThings, and to LG for the LG ThinQ integration.
 
 More free Home Assistant cards and guides at [mymediabuild.uk](https://mymediabuild.uk), including a [step-by-step guide to this card](https://mymediabuild.uk/home-assistant-washer-dryer-card/) with a live demo. If you find it useful, you can [buy me a coffee](https://buymeacoffee.com/bobgreggr) (no pressure).
 
 ## Licence
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Copyright (C) 2026 My Media Build. Up to and including v2.5.0 it was released under the MIT licence. Code contributed while it was MIT, including other people's pull requests, stays under that licence; its notice is in [NOTICE.md](NOTICE.md). Not affiliated with or endorsed by Haier, Candy, Hoover, Samsung or the LocalThings project.
+GPL-3.0-or-later, see [LICENSE](LICENSE). Copyright (C) 2026 My Media Build. Up to and including v2.5.0 it was released under the MIT licence. Code contributed while it was MIT, including other people's pull requests, stays under that licence; its notice is in [NOTICE.md](NOTICE.md). Not affiliated with or endorsed by Haier, Candy, Hoover, Samsung, LG or the LocalThings project.
